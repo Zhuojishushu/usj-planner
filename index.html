@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>USJ Planner</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ログイン画面 -->
+<div id="login-screen" class="screen">
+  <div class="login-box">
+    <h1>🎢 USJ Planner</h1>
+    <div id="login-stage-1">
+      <p>合言葉を入力してください</p>
+      <input type="password" id="passcode-input" placeholder="合言葉" autocomplete="off">
+      <button id="passcode-btn" class="btn-primary">次へ</button>
+      <div id="passcode-error" class="error"></div>
+    </div>
+    <div id="login-stage-2" style="display:none">
+      <p>あなたは誰ですか？</p>
+      <div id="member-list"></div>
+      <button id="add-member-btn" class="btn-secondary">+ 新しいメンバーを追加</button>
+      <div id="add-member-form" style="display:none">
+        <input type="text" id="new-name" placeholder="名前">
+        <input type="number" id="new-height" placeholder="身長(cm)">
+        <button id="save-member-btn" class="btn-primary">登録</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 初回セットアップ（旅行が無い時） -->
+<div id="setup-screen" class="screen" style="display:none">
+  <div class="login-box">
+    <h1>🎢 USJ Planner</h1>
+    <p>初回セットアップ：旅行を作成します</p>
+    <input type="text" id="setup-name" placeholder="旅行名 (例: USJ家族旅行)" value="USJ家族旅行">
+    <input type="date" id="setup-date">
+    <input type="password" id="setup-passcode" placeholder="家族で共有する合言葉を設定">
+    <button id="setup-btn" class="btn-primary">作成</button>
+  </div>
+</div>
+
+<!-- メイン画面 -->
+<div id="main-screen" class="screen" style="display:none">
+  <header>
+    <div class="trip-info">
+      <span id="trip-name"></span>
+      <span id="trip-date"></span>
+    </div>
+    <div class="user-info">
+      <span id="current-member"></span>
+      <button id="logout-btn" title="切替">切替</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- タブ1: 自分の希望 -->
+    <section id="tab-wishes" class="tab-content">
+      <div class="filters">
+        <input type="text" id="search-input" placeholder="🔍 検索">
+        <select id="area-filter">
+          <option value="">全エリア</option>
+        </select>
+        <label class="checkbox-label">
+          <input type="checkbox" id="hide-rated"> 評価済を隠す
+        </label>
+      </div>
+      <div id="attractions-list" class="card-list"></div>
+    </section>
+
+    <!-- タブ2: 家族の希望 -->
+    <section id="tab-family" class="tab-content" style="display:none">
+      <div class="filters">
+        <select id="family-sort">
+          <option value="consensus">合意度の高い順</option>
+          <option value="conflict">意見が割れる順</option>
+          <option value="area">エリア別</option>
+        </select>
+      </div>
+      <div id="family-list" class="card-list"></div>
+    </section>
+
+    <!-- タブ3: スケジュール -->
+    <section id="tab-schedule" class="tab-content" style="display:none">
+      <div class="schedule-actions">
+        <button id="generate-schedule-btn" class="btn-secondary">自動生成</button>
+        <button id="add-schedule-btn" class="btn-secondary">+ 項目追加</button>
+      </div>
+      <div id="schedule-list" class="schedule"></div>
+    </section>
+
+    <!-- タブ4: 管理 -->
+    <section id="tab-admin" class="tab-content" style="display:none">
+      <div id="admin-locked">
+        <p>管理者PIN を入力してください</p>
+        <input type="password" id="admin-pin" placeholder="PIN">
+        <button id="admin-unlock-btn" class="btn-primary">解除</button>
+      </div>
+      <div id="admin-unlocked" style="display:none">
+        <h2>旅行情報</h2>
+        <div class="admin-section">
+          <label>旅行名 <input type="text" id="admin-trip-name"></label>
+          <label>日付 <input type="date" id="admin-trip-date"></label>
+          <label>合言葉 <input type="text" id="admin-trip-passcode"></label>
+          <button id="admin-save-trip" class="btn-primary">保存</button>
+        </div>
+
+        <h2>固定スケジュール</h2>
+        <div class="admin-section">
+          <div id="fixed-events-list"></div>
+          <h3>新規追加</h3>
+          <div class="fe-form">
+            <select id="fe-kind">
+              <option value="park_open">開園</option>
+              <option value="park_close">退園</option>
+              <option value="private_time">貸切時間</option>
+              <option value="express_pass">エクスプレスパス</option>
+              <option value="meal">食事</option>
+              <option value="other">その他</option>
+            </select>
+            <input type="text" id="fe-title" placeholder="タイトル">
+            <input type="time" id="fe-start">
+            <input type="time" id="fe-end">
+            <select id="fe-attraction">
+              <option value="">アトラクション選択（任意）</option>
+            </select>
+            <input type="text" id="fe-note" placeholder="メモ">
+            <button id="fe-add-btn" class="btn-primary">追加</button>
+          </div>
+        </div>
+
+        <h2>メンバー管理</h2>
+        <div id="admin-members"></div>
+
+        <h2>危険ゾーン</h2>
+        <button id="admin-clear-schedule" class="btn-danger">スケジュール全削除</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="wishes">
+      <span class="icon">📋</span><span class="label">希望</span>
+    </button>
+    <button class="nav-btn" data-tab="family">
+      <span class="icon">👨‍👩‍👧‍👦</span><span class="label">家族</span>
+    </button>
+    <button class="nav-btn" data-tab="schedule">
+      <span class="icon">📅</span><span class="label">予定</span>
+    </button>
+    <button class="nav-btn" data-tab="admin">
+      <span class="icon">⚙️</span><span class="label">管理</span>
+    </button>
+  </nav>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
